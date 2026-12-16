@@ -11,7 +11,7 @@ def test_health():
 def test_application():
     response = client.get("/")
     assert response.status_code == 200
-    assert response.json() == {"message": "A small service that shows the health of the service. It is a simple FastAPI application that responds to GET requests at the root."}
+    assert response.json() == {"message": "Mini Status API is running"}
 
 def test_unknown_path():
     response = client.get("/unknown")
