@@ -8,13 +8,53 @@ Pendant le développement, je peux vérifier son état moi-même depuis le navig
 
 Dans un vrai projet, Kubernetes peut automatiser cette vérification, mais c'est l'application qui doit fournir un point de contrôle (par exemple une route `/health`). Kubernetes est configuré pour l'interroger et réagir au résultat : une vérification de disponibilité peut empêcher l'envoi de nouvelles demandes, et une vérification de fonctionnement peut demander le redémarrage d'un conteneur bloqué. Kubernetes ne crée donc pas la vérification à la place de l'application.
 
-Pour la première version de ce projet, je vérifierai la route moi-même. Kubernetes sera une extension ultérieure.
+Pour la première version de ce projet, je vérifierai la route moi-même puis nous utiliserons Kubernetes. 
 
 ## Comportement attendu
 Le service fournit deux réponses : une page d'accueil qui explique ce qu'il fait et une route de santé qui indique s'il répond. La première version ne va pas chercher de données auprès d'un service externe.
 
+## Installation & Prérequis
+git et uv installés.
+uv sync permet de mettre à jour le .venv et les dépendances du projet en installant les dépendances présentes dans uv.lock, si le .venv n'existe pas alors il le crée.
+```
+uv sync
+```
+
+## Lancer l'API
+uv run fastapi dev main.py permet de lancer l'api à l'adresse http://127.0.0.1:8000
+```
+uv run fastapi dev main.py
+```
+La documentation interactive sera présente à http://127.0.0.1:8000/docs
+
+## Lancer les tests
+uv run pytest permet de lancer les tests, lance : 
+```
+uv run pytest
+```
+
+## Tests
+Grâce à pytest, on peut créer des tests comme : 
+```
+from fastapi.testclient import TestClient
+from main import app
+
+
+client = TestClient(app)
+
+
+def test_health():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "healthy"}
+```
+Ces tests servent à regarder si l'application renvoie bien ce qu'elle est censé renvoyer. 
+
+## Demande et réponse
+Une demande cherche à trouver une information, par exemple "GET /health" cherche à connaître la santé de l'appli. Le "200" et le JSON associé sont la réponse. 
+
 ## Non inclus dans la 1re version
-La base de données, les comptes utilisateurs, la récupération de données depuis une API externe, n8n, AWS et Kubernetes sont gardés pour d'éventuelles extensions. La première version se concentre sur le service, ses tests, Docker et les vérifications automatiques.
+La base de données, les comptes utilisateurs, la récupération de données depuis une API externe, n8n, AWS sont gardés pour d'éventuelles extensions. La première version se concentre sur le service, ses tests, Docker, Kubernetes et les vérifications automatiques.
 
 ## Notre mini-projet dans le cycle complet d'un projet
 
@@ -59,19 +99,4 @@ flowchart LR
 
 Notre projet est un exercice pédagogique : le besoin est volontairement simple et nous ne faisons pas d'étude auprès de vrais utilisateurs. Après le cadrage actuel, nous allons construire l'API, la tester, l'emballer avec Docker, automatiser les tests et la faire tourner localement. Cela nous fait parcourir une petite tranche du cycle complet.
 
-La première version s'arrête avant un vrai déploiement en préproduction ou en production. Faire tourner le conteneur sur notre machine nous apprend à préparer et lancer le service, mais ne remplace pas la mise en production. AWS, Kubernetes, la surveillance en continu, les alertes et la gestion d'incidents restent des étapes ultérieures. La documentation, la sécurité et la gestion des versions accompagnent plusieurs étapes du cycle plutôt que de n'intervenir qu'une seule fois.
-
-## Demande et réponse
-Une demande cherche à trouver une information, par exemple "GET /health" cherche à connaître la santé de l'appli. Le "200" et le JSON associé sont la réponse. 
-
-## Tests
-Grâce à pytest, on peut créer des tests comme : 
-```
-client = TestClient(app)
-
-def test_health():
-    response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "healthy"}
-```
-Ces tests servent à regarder si l'application renvoie bien ce qu'elle est censé renvoyer. 
+La première version s'arrête avant un vrai déploiement en préproduction ou en production. Faire tourner le conteneur sur notre machine nous apprend à préparer et lancer le service, mais ne remplace pas la mise en production. AWS, la surveillance en continu, les alertes et la gestion d'incidents restent des étapes ultérieures. La documentation, la sécurité et la gestion des versions accompagnent plusieurs étapes du cycle plutôt que de n'intervenir qu'une seule fois.
