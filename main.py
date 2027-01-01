@@ -10,4 +10,4 @@ async def presentation():
 
 @app.get("/health")
 async def health():
-    return {"status": "healthy"}
+    return {"status": "ok"}
